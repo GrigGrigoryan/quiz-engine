@@ -6,14 +6,9 @@ import { Answer } from './entities/answer.entity';
 import { QuizAttempt } from './entities/quiz-attempt.entity';
 import { QuizAttemptsController } from './quiz-attempts.controller';
 import { QuizAttemptsService } from './quiz-attempts.service';
-import { QuizAttemptSummaryView } from './views/quiz-attempt-summary.view';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([QuizAttempt, Answer, QuizAttemptSummaryView]),
-    QuizzesModule,
-    QuestionsModule,
-  ],
+  imports: [TypeOrmModule.forFeature([QuizAttempt, Answer]), QuizzesModule, QuestionsModule],
   controllers: [QuizAttemptsController],
   providers: [QuizAttemptsService],
 })

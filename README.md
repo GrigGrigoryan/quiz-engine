@@ -13,7 +13,6 @@ players who would like to see the answers early.
 - JWT authentication with three roles: user, admin, super admin
 - Quizzes with optional time limit and attempt limit, questions in two languages (English, Russian)
 - Answers can be changed until submission; correct answers appear only afterwards
-- Attempt history served from a PostgreSQL materialized view
 - OpenAPI documentation at `/api`
 
 **Stack:** TypeScript (strict), NestJS 11, TypeORM, PostgreSQL 16, Jest, Supertest, GitHub Actions
@@ -62,7 +61,7 @@ flowchart LR
   guards --> controllers[Controllers + DTO validation]
   controllers --> services[Auth, users, quizzes, questions, attempts]
   services --> rules[attempt-rules.ts<br/>pure functions]
-  services --> db[(PostgreSQL<br/>tables, unique indexes,<br/>history view)]
+  services --> db[(PostgreSQL<br/>tables and unique indexes)]
 ```
 
 | Path                           | Contents                                           |

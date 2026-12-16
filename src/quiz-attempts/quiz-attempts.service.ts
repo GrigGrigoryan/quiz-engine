@@ -16,7 +16,6 @@ import { SubmitAnswerDto } from './dto/submit-answer.dto';
 import { Answer } from './entities/answer.entity';
 import { QuizAttempt } from './entities/quiz-attempt.entity';
 import { AttemptStatus } from './enums/attempt-status.enum';
-import { QuizAttemptSummaryView } from './views/quiz-attempt-summary.view';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -27,8 +26,6 @@ export class QuizAttemptsService {
     private readonly attempts: Repository<QuizAttempt>,
     @InjectRepository(Answer)
     private readonly answers: Repository<Answer>,
-    @InjectRepository(QuizAttemptSummaryView)
-    private readonly summaries: Repository<QuizAttemptSummaryView>,
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly quizzesService: QuizzesService,
@@ -141,20 +138,22 @@ export class QuizAttemptsService {
   async getHistory(userId: string, quizId?: string): Promise<AttemptHistoryDto[]> {
     const where = { userId, ...(quizId && { quizId }) };
     await this.expireOverdue(where);
-    // The view is refreshed on read, which keeps every write path free of it.
-    await this.dataSource.query('REFRESH MATERIALIZED VIEW CONCURRENTLY quiz_attempt_summary');
 
-    const rows = await this.summaries.find({ where, order: { startedAt: 'DESC' } });
-    return rows.map((row) => ({
-      attemptId: row.attemptId,
-      quizId: row.quizId,
-      quizTitle: row.quizTitle,
-      attemptNumber: row.attemptNumber,
-      score: Number(row.score ?? 0),
-      totalQuestions: Number(row.totalQuestions),
-      status: row.status,
-      startedAt: row.startedAt,
-      completedAt: row.completedAt,
+    const attempts = await this.attempts.find({
+      where,
+      relations: { quiz: true },
+      order: { startedAt: 'DESC' },
+    });
+    return attempts.map((attempt) => ({
+      attemptId: attempt.id,
+      quizId: attempt.quizId,
+      quizTitle: attempt.quiz.title,
+      attemptNumber: attempt.attemptNumber,
+      score: Number(attempt.score ?? 0),
+      totalQuestions: attempt.totalQuestions,
+      status: attempt.status,
+      startedAt: attempt.startedAt,
+      completedAt: attempt.completedAt,
     }));
   }
 

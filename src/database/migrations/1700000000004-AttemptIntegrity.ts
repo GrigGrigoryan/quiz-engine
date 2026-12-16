@@ -2,7 +2,9 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AttemptIntegrity1700000000004 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
-    // Neither view is read by the application.
+    // Refreshing these on every write or read cost more than querying the tables,
+    // which are indexed on user_id and quiz_id.
+    await queryRunner.query(`DROP MATERIALIZED VIEW IF EXISTS quiz_attempt_summary`);
     await queryRunner.query(`DROP MATERIALIZED VIEW IF EXISTS answer_detail`);
     await queryRunner.query(`DROP MATERIALIZED VIEW IF EXISTS quiz_summary`);
 
