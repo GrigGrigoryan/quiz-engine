@@ -1,7 +1,10 @@
+import { config } from 'dotenv';
+
 /**
  * Points the app at the test database from docker-compose.yml. The tests delete
  * all rows, so the database name is never taken from the DB_* variables.
  */
+config({ quiet: true });
 process.env.NODE_ENV = 'test';
 process.env.DB_HOST = process.env.TEST_DB_HOST ?? 'localhost';
 process.env.DB_PORT = process.env.TEST_DB_PORT ?? '5455';
