@@ -2,22 +2,22 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class QuestionResponseDto {
   @ApiProperty()
-  id: string;
+  id!: string;
 
   @ApiProperty()
-  quizId: string;
+  quizId!: string;
 
   @ApiProperty()
-  questionText: string;
+  questionText!: string;
 
   @ApiProperty()
-  options: string[];
+  options!: string[];
 
   @ApiPropertyOptional({ description: 'Only included for admin users' })
   correctOptionIndex?: number;
 
   @ApiProperty()
-  order: number;
+  order!: number;
 
   @ApiPropertyOptional()
   questionTextRu?: string | null;
@@ -26,8 +26,8 @@ export class QuestionResponseDto {
   optionsRu?: string[] | null;
 
   @ApiProperty()
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
-  updatedAt: Date;
+  updatedAt!: Date;
 }

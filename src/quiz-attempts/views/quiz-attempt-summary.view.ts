@@ -36,50 +36,50 @@ import { AttemptStatus } from '../enums/attempt-status.enum';
 })
 export class QuizAttemptSummaryView {
   @ViewColumn({ name: 'attempt_id' })
-  attemptId: string;
+  attemptId!: string;
 
   @ViewColumn({ name: 'user_id' })
-  userId: string;
+  userId!: string;
 
   @ViewColumn({ name: 'quiz_id' })
-  quizId: string;
+  quizId!: string;
 
   @ViewColumn({ name: 'attempt_number' })
-  attemptNumber: number;
+  attemptNumber!: number;
 
   @ViewColumn({ name: 'started_at' })
-  startedAt: Date;
+  startedAt!: Date;
 
   @ViewColumn({ name: 'completed_at' })
-  completedAt: Date;
+  completedAt!: Date;
 
   @ViewColumn()
-  score: number;
+  score!: number;
 
   @ViewColumn()
-  status: AttemptStatus;
+  status!: AttemptStatus;
 
   @ViewColumn({ name: 'created_at' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @ViewColumn({ name: 'updated_at' })
-  updatedAt: Date;
+  updatedAt!: Date;
 
   @ViewColumn({ name: 'quiz_title' })
-  quizTitle: string;
+  quizTitle!: string;
 
   @ViewColumn({ name: 'quiz_description' })
-  quizDescription: string;
+  quizDescription!: string;
 
   @ViewColumn({ name: 'quiz_time_limit' })
-  quizTimeLimit: number;
+  quizTimeLimit!: number;
 
   @ViewColumn({ name: 'total_questions' })
-  totalQuestions: number;
+  totalQuestions!: number;
 
   @ViewColumn({ name: 'answered_questions' })
-  answeredQuestions: number;
+  answeredQuestions!: number;
 
   @ViewColumn({ name: 'correct_answers' })
-  correctAnswers: number;
+  correctAnswers!: number;
 }

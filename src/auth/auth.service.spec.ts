@@ -12,8 +12,6 @@ jest.mock('bcrypt');
 
 describe('AuthService', () => {
   let service: AuthService;
-  let usersService: UsersService;
-  let jwtService: JwtService;
 
   const mockUser = {
     id: '123e4567-e89b-12d3-a456-426614174000',
@@ -49,8 +47,6 @@ describe('AuthService', () => {
     }).compile();
 
     service = module.get<AuthService>(AuthService);
-    usersService = module.get<UsersService>(UsersService);
-    jwtService = module.get<JwtService>(JwtService);
 
     jest.clearAllMocks();
   });
@@ -107,7 +103,7 @@ describe('AuthService', () => {
       expect(mockUsersService.create).toHaveBeenCalledWith(
         expect.objectContaining({
           role: UserRole.USER,
-        })
+        }),
       );
     });
   });
@@ -163,5 +159,4 @@ describe('AuthService', () => {
       await expect(service.login(loginDto)).rejects.toThrow('Invalid credentials');
     });
   });
-
 });

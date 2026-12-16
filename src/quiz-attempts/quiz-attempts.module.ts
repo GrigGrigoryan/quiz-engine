@@ -1,30 +1,20 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { QuizAttemptsService } from './quiz-attempts.service';
-import { QuizAttemptsController } from './quiz-attempts.controller';
-import { QuizAttempt } from './entities/quiz-attempt.entity';
-import { Answer } from './entities/answer.entity';
-import { QuizAttemptSummaryView } from './views/quiz-attempt-summary.view';
-import { AnswerDetailView } from './views/answer-detail.view';
-import { MaterializedViewRefreshService } from '../database/materialized-view-refresh.service';
-import { QuizzesModule } from '../quizzes/quizzes.module';
 import { QuestionsModule } from '../questions/questions.module';
-import { CommonModule } from '../common/common.module';
+import { QuizzesModule } from '../quizzes/quizzes.module';
+import { Answer } from './entities/answer.entity';
+import { QuizAttempt } from './entities/quiz-attempt.entity';
+import { QuizAttemptsController } from './quiz-attempts.controller';
+import { QuizAttemptsService } from './quiz-attempts.service';
+import { QuizAttemptSummaryView } from './views/quiz-attempt-summary.view';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      QuizAttempt,
-      Answer,
-      QuizAttemptSummaryView,
-      AnswerDetailView,
-    ]),
+    TypeOrmModule.forFeature([QuizAttempt, Answer, QuizAttemptSummaryView]),
     QuizzesModule,
     QuestionsModule,
-    CommonModule,
   ],
   controllers: [QuizAttemptsController],
-  providers: [QuizAttemptsService, MaterializedViewRefreshService],
-  exports: [QuizAttemptsService],
+  providers: [QuizAttemptsService],
 })
 export class QuizAttemptsModule {}

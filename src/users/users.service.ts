@@ -1,95 +1,68 @@
 import {
-  Injectable,
   ConflictException,
-  NotFoundException,
   ForbiddenException,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { User } from './entities/user.entity';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UserResponseDto } from './dto/user-response.dto';
-import { UpdateUserRoleDto } from './dto/update-user-role.dto';
-import { UserContextService } from '../common/context/user-context.service';
+import { Repository } from 'typeorm';
 import { UserRole } from '../common/enums/user-role.enum';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserRoleDto } from './dto/update-user-role.dto';
+import { UserResponseDto } from './dto/user-response.dto';
+import { User } from './entities/user.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
-    private readonly userContextService: UserContextService,
+    private readonly users: Repository<User>,
   ) {}
 
-  async create(createUserDto: CreateUserDto): Promise<UserResponseDto> {
-    const existingUser = await this.findByEmail(createUserDto.email);
-
-    if (existingUser) {
+  async create(dto: CreateUserDto): Promise<UserResponseDto> {
+    if (await this.findByEmail(dto.email)) {
       throw new ConflictException('User with this email already exists');
     }
-
-    const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
-
-    const user = this.userRepository.create({
-      ...createUserDto,
-      password: hashedPassword,
-    });
-
-    const savedUser = await this.userRepository.save(user);
-    return this.toResponseDto(savedUser);
+    const password = await bcrypt.hash(dto.password, 10);
+    return toUserResponse(await this.users.save(this.users.create({ ...dto, password })));
   }
 
   async findAll(): Promise<UserResponseDto[]> {
-    const users = await this.userRepository.find();
-    return users.map(user => this.toResponseDto(user));
+    return (await this.users.find()).map(toUserResponse);
   }
 
-  async findOne(id: string): Promise<User> {
-    const user = await this.userRepository.findOne({ where: { id } });
+  async getProfile(userId: string): Promise<UserResponseDto> {
+    return toUserResponse(await this.findById(userId));
+  }
+
+  findByEmail(email: string): Promise<User | null> {
+    return this.users.findOne({ where: { email } });
+  }
+
+  /** The super-admin role can be neither granted nor taken away through the API. */
+  async updateRole(userId: string, { role }: UpdateUserRoleDto): Promise<UserResponseDto> {
+    const user = await this.findById(userId);
+    if (user.role === UserRole.SUPER_ADMIN) {
+      throw new ForbiddenException('Cannot modify super admin role');
+    }
+    if (role === UserRole.SUPER_ADMIN) {
+      throw new ForbiddenException('Cannot set user to super admin role');
+    }
+    user.role = role;
+    return toUserResponse(await this.users.save(user));
+  }
+
+  private async findById(id: string): Promise<User> {
+    const user = await this.users.findOne({ where: { id } });
     if (!user) {
       throw new NotFoundException('User not found');
     }
     return user;
   }
+}
 
-  async findByEmail(email: string): Promise<User | null> {
-    return this.userRepository.findOne({ where: { email } });
-  }
-
-  async getProfile(): Promise<UserResponseDto> {
-    const userId = this.userContextService.getUserId();
-    const user = await this.findOne(userId);
-    return this.toResponseDto(user);
-  }
-
-  async updateUserRole(userId: string, updateUserRoleDto: UpdateUserRoleDto): Promise<UserResponseDto> {
-    const currentUserRole = this.userContextService.getUserRole();
-
-    // Only super admins can update user roles
-    if (currentUserRole !== UserRole.SUPER_ADMIN) {
-      throw new ForbiddenException('Only super admins can update user roles');
-    }
-
-    const user = await this.findOne(userId);
-
-    // Prevent changing super admin role
-    if (user.role === UserRole.SUPER_ADMIN) {
-      throw new ForbiddenException('Cannot modify super admin role');
-    }
-
-    // Prevent setting someone to super admin
-    if (updateUserRoleDto.role === UserRole.SUPER_ADMIN) {
-      throw new ForbiddenException('Cannot set user to super admin role');
-    }
-
-    user.role = updateUserRoleDto.role;
-    const updatedUser = await this.userRepository.save(user);
-    return this.toResponseDto(updatedUser);
-  }
-
-  private toResponseDto(user: User): UserResponseDto {
-    const { password, ...result } = user;
-    return result;
-  }
+export function toUserResponse(user: User): UserResponseDto {
+  const { password: _password, ...rest } = user;
+  return rest;
 }

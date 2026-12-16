@@ -3,29 +3,29 @@ import { AttemptStatus } from '../enums/attempt-status.enum';
 
 export class AttemptHistoryDto {
   @ApiProperty()
-  attemptId: string;
+  attemptId!: string;
 
   @ApiProperty()
-  quizId: string;
+  quizId!: string;
 
   @ApiProperty()
-  quizTitle: string;
+  quizTitle!: string;
 
   @ApiProperty()
-  attemptNumber: number;
+  attemptNumber!: number;
 
   @ApiProperty()
-  score: number;
+  score!: number;
 
   @ApiProperty()
-  totalQuestions: number;
+  totalQuestions!: number;
 
   @ApiProperty({ enum: AttemptStatus })
-  status: AttemptStatus;
+  status!: AttemptStatus;
 
   @ApiProperty()
-  startedAt: Date;
+  startedAt!: Date;
 
   @ApiProperty()
-  completedAt: Date;
+  completedAt!: Date | null;
 }

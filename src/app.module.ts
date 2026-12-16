@@ -1,31 +1,27 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { DatabaseConfig } from './config/database.config';
-import { DatabaseModule } from './database/database.module';
-import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
-import { QuizzesModule } from './quizzes/quizzes.module';
+import { dataSourceOptions } from './config/data-source-options';
+import { validateEnv } from './config/validate-env';
+import { DatabaseModule } from './database/database.module';
 import { QuestionsModule } from './questions/questions.module';
 import { QuizAttemptsModule } from './quiz-attempts/quiz-attempts.module';
+import { QuizzesModule } from './quizzes/quizzes.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
-    }),
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     TypeOrmModule.forRootAsync({
-      useClass: DatabaseConfig,
+      useFactory: () => ({ ...dataSourceOptions(), migrationsRun: true }),
     }),
-    DatabaseModule, // Auto-seeding on startup
+    DatabaseModule,
     UsersModule,
     AuthModule,
     QuizzesModule,
     QuestionsModule,
     QuizAttemptsModule,
   ],
-  controllers: [],
-  providers: [],
 })
 export class AppModule {}

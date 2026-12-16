@@ -1,54 +1,54 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AttemptStatus } from '../enums/attempt-status.enum';
 
 export class AnswerResultDto {
   @ApiProperty()
-  questionId: string;
+  questionId!: string;
 
   @ApiProperty()
-  questionText: string;
+  questionText!: string;
 
   @ApiProperty()
-  questionTextRu: string | null;
+  questionTextRu!: string | null;
 
   @ApiProperty()
-  selectedOptionIndex: number;
+  selectedOptionIndex!: number;
 
-  @ApiProperty()
-  correctOptionIndex: number;
+  @ApiPropertyOptional({ description: 'Absent while the attempt is open' })
+  correctOptionIndex?: number;
 
-  @ApiProperty()
-  isCorrect: boolean;
+  @ApiPropertyOptional({ description: 'Absent while the attempt is open' })
+  isCorrect?: boolean;
 }
 
 export class QuizResultDto {
   @ApiProperty()
-  attemptId: string;
+  attemptId!: string;
 
   @ApiProperty()
-  quizId: string;
+  quizId!: string;
 
   @ApiProperty()
-  quizTitle: string;
+  quizTitle!: string;
 
   @ApiProperty()
-  attemptNumber: number;
+  attemptNumber!: number;
 
   @ApiProperty()
-  score: number;
+  score!: number;
 
   @ApiProperty()
-  totalQuestions: number;
+  totalQuestions!: number;
 
   @ApiProperty({ enum: AttemptStatus })
-  status: AttemptStatus;
+  status!: AttemptStatus;
 
   @ApiProperty()
-  startedAt: Date;
+  startedAt!: Date;
 
   @ApiProperty()
-  completedAt: Date;
+  completedAt!: Date | null;
 
   @ApiProperty({ type: [AnswerResultDto] })
-  answers: AnswerResultDto[];
+  answers!: AnswerResultDto[];
 }

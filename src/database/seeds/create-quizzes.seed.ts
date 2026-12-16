@@ -1,5 +1,8 @@
 import { DataSource } from 'typeorm';
 import { UserRole } from '../../common/enums/user-role.enum';
+import { Question } from '../../questions/entities/question.entity';
+import { Quiz } from '../../quizzes/entities/quiz.entity';
+import { User } from '../../users/entities/user.entity';
 
 interface QuizData {
   title: string;
@@ -8,7 +11,7 @@ interface QuizData {
   descriptionRu: string;
   timeLimit: number | null;
   isActive: boolean;
-  maxRetakes: number | null;
+  maxAttempts: number | null;
   questions: {
     questionText: string;
     questionTextRu: string;
@@ -23,11 +26,13 @@ const quizzesData: QuizData[] = [
   {
     title: 'JavaScript Fundamentals',
     titleRu: 'Основы JavaScript',
-    description: 'Test your knowledge of JavaScript basics including variables, data types, and operators.',
-    descriptionRu: 'Проверьте свои знания основ JavaScript, включая переменные, типы данных и операторы.',
+    description:
+      'Test your knowledge of JavaScript basics including variables, data types, and operators.',
+    descriptionRu:
+      'Проверьте свои знания основ JavaScript, включая переменные, типы данных и операторы.',
     timeLimit: 15,
     isActive: true,
-    maxRetakes: 3,
+    maxAttempts: 3,
     questions: [
       {
         questionText: 'What is the result of typeof null in JavaScript?',
@@ -73,7 +78,8 @@ const quizzesData: QuizData[] = [
       },
       {
         questionText: 'Which keyword is used to declare a block-scoped variable?',
-        questionTextRu: 'Какое ключевое слово используется для объявления переменной с блочной областью видимости?',
+        questionTextRu:
+          'Какое ключевое слово используется для объявления переменной с блочной областью видимости?',
         options: ['var', 'let', 'const', 'Both let and const'],
         optionsRu: ['var', 'let', 'const', 'let и const'],
         correctOptionIndex: 3,
@@ -88,7 +94,7 @@ const quizzesData: QuizData[] = [
     descriptionRu: 'Оцените своё понимание основ TypeScript и системы типов.',
     timeLimit: 20,
     isActive: true,
-    maxRetakes: -1, // Unlimited retakes
+    maxAttempts: null, // Unlimited retakes
     questions: [
       {
         questionText: 'What is TypeScript?',
@@ -110,7 +116,8 @@ const quizzesData: QuizData[] = [
       },
       {
         questionText: 'Which of the following is a valid TypeScript type annotation?',
-        questionTextRu: 'Какой из следующих вариантов является правильной аннотацией типа в TypeScript?',
+        questionTextRu:
+          'Какой из следующих вариантов является правильной аннотацией типа в TypeScript?',
         options: ['let name: String;', 'let name: string;', 'let name: text;', 'let name: char;'],
         optionsRu: ['let name: String;', 'let name: string;', 'let name: text;', 'let name: char;'],
         correctOptionIndex: 1,
@@ -137,18 +144,8 @@ const quizzesData: QuizData[] = [
       {
         questionText: 'How do you define an interface in TypeScript?',
         questionTextRu: 'Как определить interface в TypeScript?',
-        options: [
-          'interface Name {}',
-          'class Name {}',
-          'type Name = {}',
-          'struct Name {}',
-        ],
-        optionsRu: [
-          'interface Name {}',
-          'class Name {}',
-          'type Name = {}',
-          'struct Name {}',
-        ],
+        options: ['interface Name {}', 'class Name {}', 'type Name = {}', 'struct Name {}'],
+        optionsRu: ['interface Name {}', 'class Name {}', 'type Name = {}', 'struct Name {}'],
         correctOptionIndex: 0,
         order: 4,
       },
@@ -179,7 +176,7 @@ const quizzesData: QuizData[] = [
     descriptionRu: 'Проверьте свои знания архитектуры NestJS, декораторов и лучших практик.',
     timeLimit: 25,
     isActive: true,
-    maxRetakes: 5,
+    maxAttempts: 5,
     questions: [
       {
         questionText: 'What is NestJS built on top of?',
@@ -258,7 +255,7 @@ const quizzesData: QuizData[] = [
     descriptionRu: 'Оцените своё понимание реляционных баз данных и SQL-запросов.',
     timeLimit: 30,
     isActive: true,
-    maxRetakes: null, // No limit specified, defaults to system behavior
+    maxAttempts: null, // No limit specified, defaults to system behavior
     questions: [
       {
         questionText: 'What does SQL stand for?',
@@ -339,7 +336,7 @@ const quizzesData: QuizData[] = [
     descriptionRu: 'Проверьте свои знания команд Git и концепций контроля версий.',
     timeLimit: null, // No time limit
     isActive: true,
-    maxRetakes: -1,
+    maxAttempts: null,
     questions: [
       {
         questionText: 'What command is used to initialize a new Git repository?',
@@ -378,8 +375,18 @@ const quizzesData: QuizData[] = [
       {
         questionText: 'Which command is used to create a new branch?',
         questionTextRu: 'Какая команда используется для создания новой ветки?',
-        options: ['git branch <name>', 'git new-branch <name>', 'git create <name>', 'git add-branch <name>'],
-        optionsRu: ['git branch <name>', 'git new-branch <name>', 'git create <name>', 'git add-branch <name>'],
+        options: [
+          'git branch <name>',
+          'git new-branch <name>',
+          'git create <name>',
+          'git add-branch <name>',
+        ],
+        optionsRu: [
+          'git branch <name>',
+          'git new-branch <name>',
+          'git create <name>',
+          'git add-branch <name>',
+        ],
         correctOptionIndex: 0,
         order: 4,
       },
@@ -388,11 +395,13 @@ const quizzesData: QuizData[] = [
   {
     title: 'REST API Design',
     titleRu: 'Проектирование REST API',
-    description: 'Test your understanding of RESTful API principles and best practices. (Inactive example)',
-    descriptionRu: 'Проверьте своё понимание принципов RESTful API и лучших практик. (Пример неактивного теста)',
+    description:
+      'Test your understanding of RESTful API principles and best practices. (Inactive example)',
+    descriptionRu:
+      'Проверьте своё понимание принципов RESTful API и лучших практик. (Пример неактивного теста)',
     timeLimit: 20,
     isActive: false, // Example of inactive quiz
-    maxRetakes: 3,
+    maxAttempts: 3,
     questions: [
       {
         questionText: 'What does REST stand for?',
@@ -432,82 +441,24 @@ const quizzesData: QuizData[] = [
   },
 ];
 
+/** Idempotent: quizzes that already exist are left alone, along with their attempts. */
 export async function createQuizzes(dataSource: DataSource): Promise<void> {
-  const quizRepository = dataSource.getRepository('Quiz');
-  const questionRepository = dataSource.getRepository('Question');
-
-  // Get super admin to assign as creator
-  const userRepository = dataSource.getRepository('User');
-  const superAdmin = await userRepository.findOne({
+  const admin = await dataSource.getRepository(User).findOne({
     where: { role: UserRole.SUPER_ADMIN },
   });
-
-  if (!superAdmin) {
-    console.log('Super admin not found. Please run create-super-admin seed first.');
+  if (!admin) {
+    console.log('No super admin to own the demo quizzes, skipping them');
     return;
   }
 
-  console.log('Creating sample quizzes...');
-
-  for (const quizData of quizzesData) {
-    // Check if quiz already exists
-    let savedQuiz = await quizRepository.findOne({
-      where: { title: quizData.title },
-    });
-
-    if (savedQuiz) {
-      // Delete existing questions
-      await questionRepository.delete({ quizId: savedQuiz.id });
-      // Update quiz with Russian translations
-      await quizRepository.update(savedQuiz.id, {
-        titleRu: quizData.titleRu,
-        descriptionRu: quizData.descriptionRu,
-      });
-      console.log(`↻ Refreshed: "${quizData.title}"`);
-    } else {
-      // Create new quiz
-      savedQuiz = await quizRepository.save(
-        quizRepository.create({
-          title: quizData.title,
-          description: quizData.description,
-          titleRu: quizData.titleRu,
-          descriptionRu: quizData.descriptionRu,
-          timeLimit: quizData.timeLimit,
-          isActive: quizData.isActive,
-          maxRetakes: quizData.maxRetakes,
-          createdBy: superAdmin.id,
-        }),
-      );
-      console.log(`✓ Created: "${quizData.title}"`);
+  const quizzes = dataSource.getRepository(Quiz);
+  for (const { questions, ...quiz } of quizzesData) {
+    if (await quizzes.findOne({ where: { title: quiz.title } })) {
+      continue;
     }
-
-    // Create questions for this quiz
-    for (const questionData of quizData.questions) {
-      const question = questionRepository.create({
-        quizId: savedQuiz.id,
-        questionText: questionData.questionText,
-        questionTextRu: questionData.questionTextRu,
-        options: questionData.options,
-        optionsRu: questionData.optionsRu,
-        correctOptionIndex: questionData.correctOptionIndex,
-        order: questionData.order,
-      });
-
-      await questionRepository.save(question);
-    }
-
-    console.log(`  ✓ Added ${quizData.questions.length} questions`);
+    const { id: quizId } = await quizzes.save(quizzes.create({ ...quiz, createdBy: admin.id }));
+    const repository = dataSource.getRepository(Question);
+    await repository.save(questions.map((question) => repository.create({ ...question, quizId })));
+    console.log(`Created quiz "${quiz.title}" with ${questions.length} questions`);
   }
-
-  console.log('\nSample quizzes created successfully!');
-  console.log('\nQuiz Summary:');
-  console.log('─'.repeat(60));
-  quizzesData.forEach((quiz, index) => {
-    const status = quiz.isActive ? '✓ Active' : '✗ Inactive';
-    const timeLimit = quiz.timeLimit ? `${quiz.timeLimit} min` : 'No limit';
-    const retakes = quiz.maxRetakes === -1 ? 'Unlimited' : quiz.maxRetakes === null ? 'Default' : quiz.maxRetakes;
-    console.log(`${index + 1}. ${quiz.title} (${quiz.titleRu})`);
-    console.log(`${status} | Time: ${timeLimit} | Retakes: ${retakes} | Questions: ${quiz.questions.length}`);
-  });
-  console.log('─'.repeat(60));
 }

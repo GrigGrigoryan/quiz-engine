@@ -5,30 +5,30 @@ import { BaseEntity } from '../../common/entities/base.entity';
 @Entity('questions')
 export class Question extends BaseEntity {
   @VersionColumn()
-  version: number;
-  
+  version!: number;
+
   @Column({ name: 'quiz_id' })
-  quizId: string;
+  quizId!: string;
 
   @ManyToOne(() => Quiz)
   @JoinColumn({ name: 'quiz_id' })
-  quiz: Quiz;
+  quiz!: Quiz;
 
   @Column({ name: 'question_text', type: 'text' })
-  questionText: string;
+  questionText!: string;
 
   @Column({ type: 'json' })
-  options: string[];
+  options!: string[];
 
   @Column({ name: 'correct_option_index' })
-  correctOptionIndex: number;
+  correctOptionIndex!: number;
 
   @Column()
-  order: number;
+  order!: number;
 
   @Column({ name: 'question_text_ru', type: 'text', nullable: true })
-  questionTextRu: string | null;
+  questionTextRu!: string | null;
 
   @Column({ name: 'options_ru', type: 'json', nullable: true })
-  optionsRu: string[] | null;
+  optionsRu!: string[] | null;
 }

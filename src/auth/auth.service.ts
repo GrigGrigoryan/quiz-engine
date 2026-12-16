@@ -1,14 +1,12 @@
-import {
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { UsersService } from '../users/users.service';
-import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
-import { AuthResponseDto } from './dto/auth-response.dto';
 import { UserRole } from '../common/enums/user-role.enum';
+import { UserResponseDto } from '../users/dto/user-response.dto';
+import { toUserResponse, UsersService } from '../users/users.service';
+import { AuthResponseDto } from './dto/auth-response.dto';
+import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
 
 @Injectable()
 export class AuthService {
@@ -17,49 +15,21 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async register(registerDto: RegisterDto): Promise<AuthResponseDto> {
-    const user = await this.usersService.create({
-      ...registerDto,
-      role: UserRole.USER,
-    });
-
-    const access_token = this.generateToken(user.id, user.email, user.role);
-
-    return {
-      access_token,
-      user,
-    };
+  async register(dto: RegisterDto): Promise<AuthResponseDto> {
+    const user = await this.usersService.create({ ...dto, role: UserRole.USER });
+    return this.toAuthResponse(user);
   }
 
-  async login(loginDto: LoginDto): Promise<AuthResponseDto> {
-    const user = await this.usersService.findByEmail(loginDto.email);
-
-    if (!user) {
+  async login({ email, password }: LoginDto): Promise<AuthResponseDto> {
+    const user = await this.usersService.findByEmail(email);
+    if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new UnauthorizedException('Invalid credentials');
     }
-
-    const isPasswordValid = await bcrypt.compare(loginDto.password, user.password);
-
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
-    const { password, ...userWithoutPassword } = user;
-    const access_token = this.generateToken(user.id, user.email, user.role);
-
-    return {
-      access_token,
-      user: userWithoutPassword,
-    };
+    return this.toAuthResponse(toUserResponse(user));
   }
 
-  private generateToken(userId: string, email: string, role: UserRole): string {
-    const payload = {
-		sub: userId,
-	    email,
-	    role
-	};
-	
-    return this.jwtService.sign(payload);
+  private toAuthResponse(user: UserResponseDto): AuthResponseDto {
+    const access_token = this.jwtService.sign({ sub: user.id, email: user.email, role: user.role });
+    return { access_token, user };
   }
 }

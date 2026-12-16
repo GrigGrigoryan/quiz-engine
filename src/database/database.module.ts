@@ -1,9 +1,5 @@
 import { Module } from '@nestjs/common';
 import { DatabaseSeederService } from './database-seeder.service';
-import { MaterializedViewRefreshService } from './materialized-view-refresh.service';
 
-@Module({
-  providers: [DatabaseSeederService, MaterializedViewRefreshService],
-  exports: [MaterializedViewRefreshService],
-})
+@Module({ providers: [DatabaseSeederService] })
 export class DatabaseModule {}

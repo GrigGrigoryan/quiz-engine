@@ -113,17 +113,14 @@ describe('AuthController (e2e)', () => {
         })
         .expect(409);
     });
-
   });
 
   describe('/auth/login (POST)', () => {
     beforeEach(async () => {
-      await request(app.getHttpServer())
-        .post('/auth/register')
-        .send({
-          email: 'testuser@example.com',
-          password: 'password123',
-        });
+      await request(app.getHttpServer()).post('/auth/register').send({
+        email: 'testuser@example.com',
+        password: 'password123',
+      });
     });
 
     it('should login successfully with correct credentials', () => {
@@ -184,12 +181,10 @@ describe('AuthController (e2e)', () => {
 
   describe('JWT Token Validation', () => {
     it('should accept valid JWT token', async () => {
-      const registerResponse = await request(app.getHttpServer())
-        .post('/auth/register')
-        .send({
-          email: 'jwttest@example.com',
-          password: 'password123',
-        });
+      const registerResponse = await request(app.getHttpServer()).post('/auth/register').send({
+        email: 'jwttest@example.com',
+        password: 'password123',
+      });
 
       const token = registerResponse.body.access_token;
 
@@ -207,9 +202,7 @@ describe('AuthController (e2e)', () => {
     });
 
     it('should reject request without token', () => {
-      return request(app.getHttpServer())
-        .get('/users/me')
-        .expect(401);
+      return request(app.getHttpServer()).get('/users/me').expect(401);
     });
   });
 });

@@ -31,35 +31,26 @@ describe('Quiz Attempts (e2e)', () => {
     dataSource = moduleFixture.get<DataSource>(DataSource);
 
     // Register admin and user
-    const adminResponse = await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({
-        email: 'admin@test.com',
-        password: 'admin1234',
-      });
+    const adminResponse = await request(app.getHttpServer()).post('/auth/register').send({
+      email: 'admin@test.com',
+      password: 'admin1234',
+    });
     const adminId = adminResponse.body.user.id;
 
     // Promote to admin directly in database for testing
-    await dataSource.query(
-      "UPDATE users SET role = 'admin' WHERE id = $1",
-      [adminId]
-    );
+    await dataSource.query("UPDATE users SET role = 'admin' WHERE id = $1", [adminId]);
 
     // Login as admin to get fresh token with admin role
-    const adminLoginResponse = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({
-        email: 'admin@test.com',
-        password: 'admin1234',
-      });
+    const adminLoginResponse = await request(app.getHttpServer()).post('/auth/login').send({
+      email: 'admin@test.com',
+      password: 'admin1234',
+    });
     adminToken = adminLoginResponse.body.access_token;
 
-    const userResponse = await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({
-        email: 'user@test.com',
-        password: 'user1234',
-      });
+    const userResponse = await request(app.getHttpServer()).post('/auth/register').send({
+      email: 'user@test.com',
+      password: 'user1234',
+    });
     userToken = userResponse.body.access_token;
 
     // Create quiz and questions
@@ -71,7 +62,7 @@ describe('Quiz Attempts (e2e)', () => {
         description: 'Test Description',
         timeLimit: 30,
         isActive: true,
-        maxRetakes: 3,
+        maxAttempts: 3,
       });
     quizId = quizResponse.body.id;
 
@@ -147,7 +138,7 @@ describe('Quiz Attempts (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: false,
-          maxRetakes: 3,
+          maxAttempts: 3,
         });
 
       return request(app.getHttpServer())
@@ -176,7 +167,7 @@ describe('Quiz Attempts (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 1,
+          maxAttempts: 1,
         });
       const limitedQuizId = limitedQuizResponse.body.id;
 
@@ -205,7 +196,7 @@ describe('Quiz Attempts (e2e)', () => {
         .set('Authorization', `Bearer ${userToken}`)
         .expect(400)
         .expect((res) => {
-          expect(res.body.message).toContain('Maximum retake limit');
+          expect(res.body.message).toContain('attempts reached');
         });
     });
   });
@@ -234,26 +225,20 @@ describe('Quiz Attempts (e2e)', () => {
         });
     });
 
-    it('should return 400 for duplicate answer submission', async () => {
-      await request(app.getHttpServer())
-        .post(`/quiz-attempts/${attemptId}/answers`)
-        .set('Authorization', `Bearer ${userToken}`)
-        .send({
-          questionId: question1Id,
-          selectedOptionIndex: 1,
-        });
+    it('should replace an earlier answer to the same question', async () => {
+      for (const selectedOptionIndex of [2, 1]) {
+        await request(app.getHttpServer())
+          .post(`/quiz-attempts/${attemptId}/answers`)
+          .set('Authorization', `Bearer ${userToken}`)
+          .send({ questionId: question1Id, selectedOptionIndex })
+          .expect(201);
+      }
 
-      return request(app.getHttpServer())
-        .post(`/quiz-attempts/${attemptId}/answers`)
-        .set('Authorization', `Bearer ${userToken}`)
-        .send({
-          questionId: question1Id,
-          selectedOptionIndex: 2,
-        })
-        .expect(400)
-        .expect((res) => {
-          expect(res.body.message).toContain('already submitted');
-        });
+      const rows = await dataSource.query(
+        'SELECT selected_option_index FROM answers WHERE attempt_id = $1',
+        [attemptId],
+      );
+      expect(rows).toEqual([{ selected_option_index: 1 }]);
     });
 
     it('should return 400 for invalid selectedOptionIndex', () => {
@@ -277,7 +262,7 @@ describe('Quiz Attempts (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 3,
+          maxAttempts: 3,
         });
 
       const otherQuestionResponse = await request(app.getHttpServer())
@@ -304,12 +289,10 @@ describe('Quiz Attempts (e2e)', () => {
 
     it('should return 403 when trying to submit answer for another users attempt', async () => {
       // Create another user
-      const anotherUserResponse = await request(app.getHttpServer())
-        .post('/auth/register')
-        .send({
-          email: 'another@test.com',
-          password: 'pass1234',
-        });
+      const anotherUserResponse = await request(app.getHttpServer()).post('/auth/register').send({
+        email: 'another@test.com',
+        password: 'pass1234',
+      });
 
       return request(app.getHttpServer())
         .post(`/quiz-attempts/${attemptId}/answers`)
@@ -359,7 +342,7 @@ describe('Quiz Attempts (e2e)', () => {
           expect(res.body.score).toBe(100);
           expect(res.body).toHaveProperty('completedAt');
           expect(res.body.answers).toHaveLength(2);
-          expect(res.body.answers.every((a: any) => a.isCorrect)).toBe(true);
+          expect(res.body.answers.every((a: { isCorrect: boolean }) => a.isCorrect)).toBe(true);
         });
     });
 
@@ -450,12 +433,10 @@ describe('Quiz Attempts (e2e)', () => {
     });
 
     it('should return 403 when trying to get another users result', async () => {
-      const anotherUserResponse = await request(app.getHttpServer())
-        .post('/auth/register')
-        .send({
-          email: 'third@test.com',
-          password: 'pass1234',
-        });
+      const anotherUserResponse = await request(app.getHttpServer()).post('/auth/register').send({
+        email: 'third@test.com',
+        password: 'pass1234',
+      });
 
       return request(app.getHttpServer())
         .get(`/quiz-attempts/${attemptId}/result`)
@@ -499,17 +480,17 @@ describe('Quiz Attempts (e2e)', () => {
         .set('Authorization', `Bearer ${userToken}`)
         .expect(200)
         .expect((res) => {
-          expect(res.body.every((attempt: any) => attempt.quizId === quizId)).toBe(true);
+          expect(res.body.every((attempt: { quizId: string }) => attempt.quizId === quizId)).toBe(
+            true,
+          );
         });
     });
 
     it('should return empty array for user with no attempts', async () => {
-      const newUserResponse = await request(app.getHttpServer())
-        .post('/auth/register')
-        .send({
-          email: 'newuser@test.com',
-          password: 'pass1234',
-        });
+      const newUserResponse = await request(app.getHttpServer()).post('/auth/register').send({
+        email: 'newuser@test.com',
+        password: 'pass1234',
+      });
 
       return request(app.getHttpServer())
         .get('/quiz-attempts/history')
@@ -532,7 +513,7 @@ describe('Quiz Attempts (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 2,
+          maxAttempts: 2,
         });
       const limitedQuizId = limitedQuizResponse.body.id;
 
@@ -571,8 +552,8 @@ describe('Quiz Attempts (e2e)', () => {
           .set('Authorization', `Bearer ${userToken}`),
       ]);
 
-      const failedCount = results.filter(r =>
-        r.status === 'fulfilled' && (r.value as any).status === 400
+      const failedCount = results.filter(
+        (r) => r.status === 'fulfilled' && (r.value as { status: number }).status === 400,
       ).length;
 
       expect(failedCount).toBe(2); // Both should fail

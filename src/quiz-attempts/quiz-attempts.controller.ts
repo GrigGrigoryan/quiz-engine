@@ -1,68 +1,72 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Param,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
-import { QuizAttemptsService } from './quiz-attempts.service';
-import { SubmitAnswerDto } from './dto/submit-answer.dto';
-import { QuizResultDto } from './dto/quiz-result.dto';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 import { AttemptHistoryDto } from './dto/attempt-history.dto';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../common/guards/roles.guard';
+import { QuizResultDto } from './dto/quiz-result.dto';
+import { SubmitAnswerDto } from './dto/submit-answer.dto';
+import { QuizAttemptsService } from './quiz-attempts.service';
 
 @ApiTags('quiz-attempts')
 @Controller('quiz-attempts')
-@UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class QuizAttemptsController {
   constructor(private readonly quizAttemptsService: QuizAttemptsService) {}
 
   @Post('start/:quizId')
   @ApiOperation({ summary: 'Start a new quiz attempt' })
-  @ApiResponse({ status: 201, description: 'Quiz attempt started successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request (already in progress, max retakes reached, etc.)' })
-  startQuiz(@Param('quizId') quizId: string): Promise<{ attemptId: string; message: string }> {
-    return this.quizAttemptsService.startQuiz(quizId);
+  @ApiResponse({ status: 201, description: 'Quiz attempt started' })
+  @ApiResponse({ status: 400, description: 'Already in progress, or no attempts left' })
+  @ApiResponse({ status: 409, description: 'Lost a race with a concurrent start' })
+  startQuiz(@CurrentUser() user: AuthUser, @Param('quizId', ParseUUIDPipe) quizId: string) {
+    return this.quizAttemptsService.startQuiz(user.userId, quizId);
   }
 
   @Post(':attemptId/answers')
-  @ApiOperation({ summary: 'Submit an answer for a question' })
-  @ApiResponse({ status: 201, description: 'Answer submitted successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request (invalid question, already answered, etc.)' })
+  @ApiOperation({ summary: 'Answer a question, or change an earlier answer' })
+  @ApiResponse({ status: 201, description: 'Answer saved' })
+  @ApiResponse({ status: 400, description: 'Invalid question, or the time limit has passed' })
   submitAnswer(
-    @Param('attemptId') attemptId: string,
-    @Body() submitAnswerDto: SubmitAnswerDto,
-  ): Promise<{ message: string }> {
-    return this.quizAttemptsService.submitAnswer(attemptId, submitAnswerDto);
+    @CurrentUser() user: AuthUser,
+    @Param('attemptId', ParseUUIDPipe) attemptId: string,
+    @Body() dto: SubmitAnswerDto,
+  ) {
+    return this.quizAttemptsService.submitAnswer(user.userId, attemptId, dto);
   }
 
   @Post(':attemptId/submit')
-  @ApiOperation({ summary: 'Submit the entire quiz and get results' })
-  @ApiResponse({ status: 200, description: 'Quiz submitted successfully', type: QuizResultDto })
-  @ApiResponse({ status: 400, description: 'Bad request (quiz not in progress, etc.)' })
-  submitQuiz(@Param('attemptId') attemptId: string): Promise<QuizResultDto> {
-    return this.quizAttemptsService.submitQuiz(attemptId);
+  @ApiOperation({ summary: 'Submit the attempt and get the result' })
+  @ApiResponse({
+    status: 201,
+    description: 'Graded; status is `expired` if late',
+    type: QuizResultDto,
+  })
+  @ApiResponse({ status: 400, description: 'Attempt is not in progress' })
+  submitQuiz(
+    @CurrentUser() user: AuthUser,
+    @Param('attemptId', ParseUUIDPipe) attemptId: string,
+  ): Promise<QuizResultDto> {
+    return this.quizAttemptsService.submitQuiz(user.userId, attemptId);
   }
 
   @Get(':attemptId/result')
-  @ApiOperation({ summary: 'Get quiz result for a completed attempt' })
-  @ApiResponse({ status: 200, description: 'Quiz result retrieved', type: QuizResultDto })
-  @ApiResponse({ status: 400, description: 'Quiz is still in progress' })
+  @ApiOperation({ summary: 'Get an attempt; correct answers appear once it is closed' })
+  @ApiResponse({ status: 200, type: QuizResultDto })
   @ApiResponse({ status: 404, description: 'Attempt not found' })
-  getResult(@Param('attemptId') attemptId: string): Promise<QuizResultDto> {
-    return this.quizAttemptsService.getResult(attemptId);
+  getResult(
+    @CurrentUser() user: AuthUser,
+    @Param('attemptId', ParseUUIDPipe) attemptId: string,
+  ): Promise<QuizResultDto> {
+    return this.quizAttemptsService.getResult(user.userId, attemptId);
   }
 
   @Get('history')
-  @ApiOperation({ summary: 'Get user quiz attempt history' })
-  @ApiQuery({ name: 'quizId', required: false, description: 'Filter by quiz ID' })
-  @ApiResponse({ status: 200, description: 'Quiz attempt history retrieved', type: [AttemptHistoryDto] })
-  getHistory(@Query('quizId') quizId?: string): Promise<AttemptHistoryDto[]> {
-    return this.quizAttemptsService.getHistory(quizId);
+  @ApiOperation({ summary: 'List your attempts' })
+  @ApiQuery({ name: 'quizId', required: false })
+  @ApiResponse({ status: 200, type: [AttemptHistoryDto] })
+  getHistory(
+    @CurrentUser() user: AuthUser,
+    @Query('quizId', new ParseUUIDPipe({ optional: true })) quizId?: string,
+  ): Promise<AttemptHistoryDto[]> {
+    return this.quizAttemptsService.getHistory(user.userId, quizId);
   }
 }

@@ -1,13 +1,11 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { QuizzesService } from './quizzes.service';
-import { QuizzesController } from './quizzes.controller';
 import { Quiz } from './entities/quiz.entity';
-import { QuizSummaryView } from './views/quiz-summary.view';
-import { CommonModule } from '../common/common.module';
+import { QuizzesController } from './quizzes.controller';
+import { QuizzesService } from './quizzes.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Quiz, QuizSummaryView]), CommonModule],
+  imports: [TypeOrmModule.forFeature([Quiz])],
   controllers: [QuizzesController],
   providers: [QuizzesService],
   exports: [QuizzesService],

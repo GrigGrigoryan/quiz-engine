@@ -5,33 +5,33 @@ import { BaseEntity } from '../../common/entities/base.entity';
 @Entity('quizzes')
 export class Quiz extends BaseEntity {
   @VersionColumn()
-  version: number;
-  
+  version!: number;
+
   @Column()
-  title: string;
+  title!: string;
 
   @Column({ type: 'text' })
-  description: string;
+  description!: string;
 
-  @Column({ name: 'time_limit', nullable: true })
-  timeLimit: number;
+  @Column({ name: 'time_limit', type: 'integer', nullable: true })
+  timeLimit!: number | null;
 
   @Column({ name: 'is_active', default: true })
-  isActive: boolean;
+  isActive!: boolean;
 
-  @Column({ name: 'max_retakes', nullable: true })
-  maxRetakes: number;
+  @Column({ name: 'max_attempts', type: 'integer', nullable: true })
+  maxAttempts!: number | null;
 
-  @Column({ name: 'title_ru', nullable: true })
-  titleRu: string | null;
+  @Column({ name: 'title_ru', type: 'varchar', nullable: true })
+  titleRu!: string | null;
 
   @Column({ name: 'description_ru', type: 'text', nullable: true })
-  descriptionRu: string | null;
+  descriptionRu!: string | null;
 
   @Column({ name: 'created_by' })
-  createdBy: string;
+  createdBy!: string;
 
   @ManyToOne(() => User)
   @JoinColumn({ name: 'created_by' })
-  creator: User;
+  creator!: User;
 }

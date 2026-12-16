@@ -3,8 +3,8 @@ import { UserResponseDto } from '../../users/dto/user-response.dto';
 
 export class AuthResponseDto {
   @ApiProperty()
-  access_token: string;
+  access_token!: string;
 
   @ApiProperty({ type: UserResponseDto })
-  user: UserResponseDto;
+  user!: UserResponseDto;
 }

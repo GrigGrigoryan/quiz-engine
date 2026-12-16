@@ -1,52 +1,42 @@
-import {
-  Controller,
-  Get,
-  Patch,
-  Param,
-  Body,
-  UseGuards,
-} from '@nestjs/common';
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { UsersService } from './users.service';
-import { UserResponseDto } from './dto/user-response.dto';
-import { UpdateUserRoleDto } from './dto/update-user-role.dto';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../common/guards/roles.guard';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../common/enums/user-role.enum';
+import { UpdateUserRoleDto } from './dto/update-user-role.dto';
+import { UserResponseDto } from './dto/user-response.dto';
+import { UsersService } from './users.service';
 
 @ApiTags('users')
 @Controller('users')
-@UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get('me')
-  @ApiOperation({ summary: 'Get current user profile' })
-  @ApiResponse({ status: 200, description: 'User profile retrieved', type: UserResponseDto })
-  async getProfile(): Promise<UserResponseDto> {
-    return this.usersService.getProfile();
+  @ApiOperation({ summary: 'Your profile' })
+  @ApiResponse({ status: 200, type: UserResponseDto })
+  getProfile(@CurrentUser() user: AuthUser): Promise<UserResponseDto> {
+    return this.usersService.getProfile(user.userId);
   }
 
   @Get()
-  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
-  @ApiOperation({ summary: 'Get all users (Admin only)' })
-  @ApiResponse({ status: 200, description: 'List of users', type: [UserResponseDto] })
-  async findAll(): Promise<UserResponseDto[]> {
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'List users (admin)' })
+  @ApiResponse({ status: 200, type: [UserResponseDto] })
+  findAll(): Promise<UserResponseDto[]> {
     return this.usersService.findAll();
   }
 
   @Patch(':id/role')
   @Roles(UserRole.SUPER_ADMIN)
-  @ApiOperation({ summary: 'Update user role (Super Admin only)' })
-  @ApiResponse({ status: 200, description: 'User role updated successfully', type: UserResponseDto })
-  @ApiResponse({ status: 403, description: 'Forbidden - Only super admins can update roles' })
-  @ApiResponse({ status: 404, description: 'User not found' })
-  async updateUserRole(
-    @Param('id') id: string,
-    @Body() updateUserRoleDto: UpdateUserRoleDto,
+  @ApiOperation({ summary: 'Change a user role (super admin)' })
+  @ApiResponse({ status: 200, type: UserResponseDto })
+  @ApiResponse({ status: 403, description: 'Not a super admin' })
+  updateRole(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateUserRoleDto,
   ): Promise<UserResponseDto> {
-    return this.usersService.updateUserRole(id, updateUserRoleDto);
+    return this.usersService.updateRole(id, dto);
   }
 }

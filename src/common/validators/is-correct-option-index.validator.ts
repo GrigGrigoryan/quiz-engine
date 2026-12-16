@@ -1,50 +1,36 @@
 import {
   registerDecorator,
-  ValidationOptions,
   ValidationArguments,
+  ValidationOptions,
   ValidatorConstraint,
   ValidatorConstraintInterface,
 } from 'class-validator';
 
-@ValidatorConstraint({ name: 'isCorrectOptionIndex', async: false })
+function optionsOf(args: ValidationArguments): unknown[] | undefined {
+  const { options } = args.object as { options?: unknown };
+  return Array.isArray(options) ? options : undefined;
+}
+
+@ValidatorConstraint({ name: 'isCorrectOptionIndex' })
 export class IsCorrectOptionIndexConstraint implements ValidatorConstraintInterface {
-  validate(correctOptionIndex: any, args: ValidationArguments) {
-    const object = args.object as any;
-    const options = object.options;
-
-    // If options array doesn't exist or isn't an array, let other validators handle it
-    if (!Array.isArray(options)) {
-      return true;
-    }
-
-    // correctOptionIndex must be a number
-    if (typeof correctOptionIndex !== 'number') {
-      return false;
-    }
-
-    // correctOptionIndex must be >= 0 and < options.length
-    return correctOptionIndex >= 0 && correctOptionIndex < options.length;
+  validate(index: unknown, args: ValidationArguments): boolean {
+    const options = optionsOf(args);
+    // Without an options array there is nothing to compare against; other validators report it.
+    return !options || (typeof index === 'number' && index >= 0 && index < options.length);
   }
 
-  defaultMessage(args: ValidationArguments) {
-    const object = args.object as any;
-    const options = object.options;
-
-    if (Array.isArray(options)) {
-      return `correctOptionIndex must be between 0 and ${options.length - 1} (you have ${options.length} options)`;
-    }
-
-    return 'correctOptionIndex is out of bounds';
+  defaultMessage(args: ValidationArguments): string {
+    const count = optionsOf(args)?.length ?? 0;
+    return `correctOptionIndex must be between 0 and ${count - 1} (you have ${count} options)`;
   }
 }
 
 export function IsCorrectOptionIndex(validationOptions?: ValidationOptions) {
-  return function (object: Object, propertyName: string) {
+  return (object: object, propertyName: string) => {
     registerDecorator({
       target: object.constructor,
-      propertyName: propertyName,
+      propertyName,
       options: validationOptions,
-      constraints: [],
       validator: IsCorrectOptionIndexConstraint,
     });
   };

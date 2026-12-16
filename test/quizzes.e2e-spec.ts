@@ -10,7 +10,6 @@ describe('Quizzes & Questions (e2e)', () => {
   let adminToken: string;
   let userToken: string;
   let adminId: string;
-  let userId: string;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -30,37 +29,27 @@ describe('Quizzes & Questions (e2e)', () => {
     dataSource = moduleFixture.get<DataSource>(DataSource);
 
     // Register admin and user
-    const adminResponse = await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({
-        email: 'admin@example.com',
-        password: 'adminpass123',
-      });
+    const adminResponse = await request(app.getHttpServer()).post('/auth/register').send({
+      email: 'admin@example.com',
+      password: 'adminpass123',
+    });
     adminId = adminResponse.body.user.id;
 
     // Promote to admin directly in database for testing
-    await dataSource.query(
-      "UPDATE users SET role = 'admin' WHERE id = $1",
-      [adminId]
-    );
+    await dataSource.query("UPDATE users SET role = 'admin' WHERE id = $1", [adminId]);
 
     // Login as admin to get fresh token with admin role
-    const adminLoginResponse = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({
-        email: 'admin@example.com',
-        password: 'adminpass123',
-      });
+    const adminLoginResponse = await request(app.getHttpServer()).post('/auth/login').send({
+      email: 'admin@example.com',
+      password: 'adminpass123',
+    });
     adminToken = adminLoginResponse.body.access_token;
 
-    const userResponse = await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({
-        email: 'user@example.com',
-        password: 'userpass123',
-      });
+    const userResponse = await request(app.getHttpServer()).post('/auth/register').send({
+      email: 'user@example.com',
+      password: 'userpass123',
+    });
     userToken = userResponse.body.access_token;
-    userId = userResponse.body.user.id;
   });
 
   afterAll(async () => {
@@ -89,13 +78,13 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 3,
+          maxAttempts: 3,
         })
         .expect(201)
         .expect((res) => {
           expect(res.body).toHaveProperty('id');
           expect(res.body.title).toBe('Test Quiz');
-          expect(res.body.maxRetakes).toBe(3);
+          expect(res.body.maxAttempts).toBe(3);
         });
     });
 
@@ -108,11 +97,11 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'No time limit',
           timeLimit: null,
           isActive: true,
-          maxRetakes: -1,
+          maxAttempts: null,
         })
         .expect(201)
         .expect((res) => {
-          expect(res.body.maxRetakes).toBe(-1);
+          expect(res.body.maxAttempts).toBeNull();
           expect(res.body.timeLimit).toBeNull();
         });
     });
@@ -126,7 +115,7 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 3,
+          maxAttempts: 3,
         })
         .expect(403);
     });
@@ -153,7 +142,7 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 3,
+          maxAttempts: 3,
         });
 
       await request(app.getHttpServer())
@@ -164,7 +153,7 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'Test Description',
           timeLimit: 60,
           isActive: true,
-          maxRetakes: 5,
+          maxAttempts: 5,
         });
 
       await request(app.getHttpServer())
@@ -175,7 +164,7 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: false,
-          maxRetakes: 3,
+          maxAttempts: 3,
         });
     });
 
@@ -186,14 +175,12 @@ describe('Quizzes & Questions (e2e)', () => {
         .expect(200)
         .expect((res) => {
           expect(res.body).toHaveLength(2);
-          expect(res.body.every((q: any) => q.isActive === true)).toBe(true);
+          expect(res.body.every((q: { isActive: boolean }) => q.isActive === true)).toBe(true);
         });
     });
 
     it('should return 401 for unauthenticated request', () => {
-      return request(app.getHttpServer())
-        .get('/quizzes')
-        .expect(401);
+      return request(app.getHttpServer()).get('/quizzes').expect(401);
     });
   });
 
@@ -209,7 +196,7 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 3,
+          maxAttempts: 3,
         });
       quizId = quizResponse.body.id;
     });
@@ -245,7 +232,7 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'Original Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 3,
+          maxAttempts: 3,
         });
       quizId = quizResponse.body.id;
     });
@@ -288,7 +275,7 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 3,
+          maxAttempts: 3,
         });
       quizId = quizResponse.body.id;
     });
@@ -325,7 +312,7 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 3,
+          maxAttempts: 3,
         });
       quizId = quizResponse.body.id;
     });
@@ -397,7 +384,7 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 3,
+          maxAttempts: 3,
         });
       quizId = quizResponse.body.id;
 
@@ -446,7 +433,7 @@ describe('Quizzes & Questions (e2e)', () => {
           description: 'Test Description',
           timeLimit: 30,
           isActive: true,
-          maxRetakes: 3,
+          maxAttempts: 3,
         });
       quizId = quizResponse.body.id;
 

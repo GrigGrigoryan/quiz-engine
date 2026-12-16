@@ -2,35 +2,35 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class QuizResponseDto {
   @ApiProperty()
-  id: string;
+  id!: string;
 
   @ApiProperty()
-  title: string;
+  title!: string;
 
   @ApiPropertyOptional()
   titleRu?: string | null;
 
   @ApiProperty()
-  description: string;
+  description!: string;
 
   @ApiPropertyOptional()
   descriptionRu?: string | null;
 
   @ApiPropertyOptional()
-  timeLimit?: number;
+  timeLimit!: number | null;
 
   @ApiProperty()
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiPropertyOptional()
-  maxRetakes?: number;
+  maxAttempts!: number | null;
 
   @ApiProperty()
-  createdBy: string;
+  createdBy!: string;
 
   @ApiProperty()
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
-  updatedAt: Date;
+  updatedAt!: Date;
 }
