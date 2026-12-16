@@ -64,6 +64,7 @@ docker compose up -d
 ```
 
 This creates two PostgreSQL containers:
+
 - **Development DB**: Port 5432 → `quiz_engine`
 - **Test DB**: Port 5455 → `quiz_engine_test`
 
@@ -76,6 +77,7 @@ npm run seed
 ```
 
 **Demo Credentials:**
+
 - Super Admin: set by `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_PASSWORD`
 - Student: `student@example.com` / `student123`
 
@@ -100,47 +102,47 @@ npm run start:prod
 
 ### Authentication
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/auth/register` | Register new user |
-| POST | `/auth/login` | Login and get JWT token |
+| Method | Endpoint         | Description             |
+| ------ | ---------------- | ----------------------- |
+| POST   | `/auth/register` | Register new user       |
+| POST   | `/auth/login`    | Login and get JWT token |
 
 ### Users
 
-| Method | Endpoint | Description | Role |
-|--------|----------|-------------|------|
-| GET | `/users/me` | Get current user profile | Any |
-| GET | `/users` | List all users | Admin |
-| PATCH | `/users/:id/role` | Update user role | Super Admin |
+| Method | Endpoint          | Description              | Role        |
+| ------ | ----------------- | ------------------------ | ----------- |
+| GET    | `/users/me`       | Get current user profile | Any         |
+| GET    | `/users`          | List all users           | Admin       |
+| PATCH  | `/users/:id/role` | Update user role         | Super Admin |
 
 ### Quizzes
 
-| Method | Endpoint | Description | Role |
-|--------|----------|-------------|------|
-| POST | `/quizzes` | Create quiz | Admin |
-| GET | `/quizzes` | List quizzes | Any |
-| GET | `/quizzes/:id` | Get quiz details | Any |
-| PATCH | `/quizzes/:id` | Update quiz | Admin |
-| DELETE | `/quizzes/:id` | Delete quiz | Admin |
+| Method | Endpoint       | Description      | Role  |
+| ------ | -------------- | ---------------- | ----- |
+| POST   | `/quizzes`     | Create quiz      | Admin |
+| GET    | `/quizzes`     | List quizzes     | Any   |
+| GET    | `/quizzes/:id` | Get quiz details | Any   |
+| PATCH  | `/quizzes/:id` | Update quiz      | Admin |
+| DELETE | `/quizzes/:id` | Delete quiz      | Admin |
 
 ### Questions
 
-| Method | Endpoint | Description | Role |
-|--------|----------|-------------|------|
-| POST | `/quizzes/:quizId/questions` | Add question | Admin |
-| GET | `/quizzes/:quizId/questions` | List questions | Any |
-| PATCH | `/quizzes/:quizId/questions/:id` | Update question | Admin |
+| Method | Endpoint                         | Description     | Role  |
+| ------ | -------------------------------- | --------------- | ----- |
+| POST   | `/quizzes/:quizId/questions`     | Add question    | Admin |
+| GET    | `/quizzes/:quizId/questions`     | List questions  | Any   |
+| PATCH  | `/quizzes/:quizId/questions/:id` | Update question | Admin |
 | DELETE | `/quizzes/:quizId/questions/:id` | Delete question | Admin |
 
 ### Quiz Attempts
 
-| Method | Endpoint | Description | Role |
-|--------|----------|-------------|------|
-| POST | `/quiz-attempts/start/:quizId` | Start quiz attempt | Any |
-| POST | `/quiz-attempts/:id/answers` | Submit answer | Any |
-| POST | `/quiz-attempts/:id/submit` | Submit quiz | Any |
-| GET | `/quiz-attempts/:id/result` | Get quiz result | Any |
-| GET | `/quiz-attempts/history` | Get attempt history | Any |
+| Method | Endpoint                       | Description         | Role |
+| ------ | ------------------------------ | ------------------- | ---- |
+| POST   | `/quiz-attempts/start/:quizId` | Start quiz attempt  | Any  |
+| POST   | `/quiz-attempts/:id/answers`   | Submit answer       | Any  |
+| POST   | `/quiz-attempts/:id/submit`    | Submit quiz         | Any  |
+| GET    | `/quiz-attempts/:id/result`    | Get quiz result     | Any  |
+| GET    | `/quiz-attempts/history`       | Get attempt history | Any  |
 
 ## Taking a Quiz (Quick Guide)
 
@@ -224,6 +226,7 @@ npm run test:debug
 ```
 
 **Coverage**: ~1,300 lines of unit tests covering:
+
 - Authentication service
 - User management
 - Quiz operations
@@ -248,11 +251,13 @@ npm run test:all
 ```
 
 **Prerequisites:**
+
 - Docker containers must be running: `docker compose up -d`
 - Test database auto-creates tables via TypeORM synchronization
 - No manual setup required!
 
 **Test Coverage:**
+
 - 54 e2e tests across 3 test suites
 - Authentication flows (register, login, JWT validation)
 - Quiz management (create, update, list, delete)
@@ -263,12 +268,14 @@ npm run test:all
 ### Test Environment Details
 
 **Both databases managed by single docker-compose:**
+
 - Development: Port 5432 → `quiz_engine` (persistent storage)
 - Testing: Port 5455 → `quiz_engine_test` (persistent storage)
 - Both start with `docker compose up -d`
 - Complete isolation between environments
 
 **Configuration:**
+
 - Single `.env` file for all environments
 - App uses `TEST_DB_*` variables when `NODE_ENV='test'`
 - App uses `DB_*` variables for development
@@ -277,12 +284,14 @@ npm run test:all
 ## Key Features
 
 ### Time Limits
+
 - Quizzes can have optional time limits (in minutes)
 - Timer starts when quiz attempt begins
 - Auto-submit when time expires
 - Only submitted answers are scored
 
 ### Retake Management
+
 - Configure max retakes per quiz
 - `-1` for unlimited retakes
 - `null` for system default
@@ -291,19 +300,23 @@ npm run test:all
 ### Role-Based Access
 
 **Super Admin:**
+
 - Manage user roles
 - Full system access
 
 **Admin:**
+
 - Create/edit/delete quizzes and questions
 - View all quiz data including correct answers
 
 **User:**
+
 - Take active quizzes
 - View own results and history
 - Cannot see correct answers until quiz is submitted
 
 ### Security Features
+
 - Passwords hashed with bcrypt (10 salt rounds)
 - JWT authentication with configurable expiration
 - Input validation on all endpoints
@@ -426,6 +439,7 @@ npm run test -- --testNamePattern="should register"
 ### Switching Between Environments
 
 **Development → Production Build:**
+
 ```bash
 # Build the application
 npm run build
@@ -438,6 +452,7 @@ npm run start:prod
 ```
 
 **Running Tests Alongside Development:**
+
 ```bash
 # Terminal 1: Development server (port 3000, db port 5432)
 npm run start:dev
@@ -464,30 +479,31 @@ npm install
 
 ## Available NPM Scripts
 
-| Script | Description |
-|--------|-------------|
-| `start` | Start application (production mode) |
-| `start:dev` | Start with hot reload (development) |
-| `start:debug` | Start in debug mode |
-| `start:prod` | Start built application |
-| `build` | Build application for production |
-| `test` | Run unit tests |
-| `test:watch` | Run unit tests in watch mode |
-| `test:cov` | Generate test coverage report |
-| `test:e2e` | Run e2e tests (requires docker running) |
-| `test:e2e:watch` | Run e2e tests in watch mode |
-| `test:all` | Run both unit and e2e tests |
-| `seed` | Seed database with sample data |
-| `db:reset` | Drop, migrate, and reseed database |
-| `lint` | Run ESLint and fix issues |
-| `format` | Format code with Prettier |
-| `migration:generate` | Generate new migration |
-| `migration:run` | Run pending migrations |
-| `migration:revert` | Revert last migration |
+| Script               | Description                             |
+| -------------------- | --------------------------------------- |
+| `start`              | Start application (production mode)     |
+| `start:dev`          | Start with hot reload (development)     |
+| `start:debug`        | Start in debug mode                     |
+| `start:prod`         | Start built application                 |
+| `build`              | Build application for production        |
+| `test`               | Run unit tests                          |
+| `test:watch`         | Run unit tests in watch mode            |
+| `test:cov`           | Generate test coverage report           |
+| `test:e2e`           | Run e2e tests (requires docker running) |
+| `test:e2e:watch`     | Run e2e tests in watch mode             |
+| `test:all`           | Run both unit and e2e tests             |
+| `seed`               | Seed database with sample data          |
+| `db:reset`           | Drop, migrate, and reseed database      |
+| `lint`               | Run ESLint and fix issues               |
+| `format`             | Format code with Prettier               |
+| `migration:generate` | Generate new migration                  |
+| `migration:run`      | Run pending migrations                  |
+| `migration:revert`   | Revert last migration                   |
 
 ## Troubleshooting
 
 ### Database Connection Issues
+
 ```bash
 # Check if PostgreSQL is running
 docker ps
@@ -500,12 +516,14 @@ docker compose restart postgres
 ```
 
 ### Port Already in Use
+
 ```bash
 # Change PORT in .env file
 PORT=3001
 ```
 
 ### Module Not Found Errors
+
 ```bash
 # Clear and reinstall
 rm -rf node_modules dist
@@ -513,6 +531,7 @@ npm install
 ```
 
 ### Token Expiration
+
 If you get 401 errors, your JWT token may have expired. Login again to get a new token.
 
 ## Performance Optimizations
