@@ -32,7 +32,8 @@ npm run start:dev
 ```
 
 The first start runs the migrations and seeds a super admin and a few demo quizzes.
-Swagger UI is at <http://localhost:3000/api>.
+Swagger UI is at <http://localhost:3000/api>. If port 3000 or 5432 is taken, change `PORT` or
+`DB_PORT` in `.env`.
 
 ## Taking a quiz
 
